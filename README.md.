@@ -1,0 +1,26 @@
+# Sistem ERP UMKM Terintegrasi (Arsitektur Odoo 20 EE)
+
+Repositori ini berisi implementasi pemodelan basis data relasional dan logika transaksi ERP UMKM end-to-end berbasis arsitektur **Odoo 20 Enterprise Edition** (5 Modul Terintegrasi: Website, Sales, Purchase, Inventory, dan Accounting).
+
+- **Nama:** Muhammad Syaybani Rochman
+- **NIM:** [Isi NIM Lengkap Kamu]
+- **Platform Deployment:** Base44 (NIM Ekor Genap)
+
+## Arsitektur Relasi Basis Data (Primary Key & Foreign Key)
+
+1. **Master Data (`res_partner` & `product_product`)**
+   - `res_partner` (`id` PK): Menyimpan entitas pelanggan (`customer`) dan pemasok (`vendor`).
+   - `product_product` (`id` PK): Menyimpan katalog produk, harga pokok (`cost_price`), harga jual (`sales_price`), jumlah stok (`qty_available`), dan visibilitas toko daring (`website_published`).
+2. **Modul Website**
+   - Menampilkan produk dengan atribut `website_published = True` dan memicu transaksi ke modul Sales.
+3. **Modul Sales (`sale_order` & `sale_order_line`)**
+   - `sale_order` (`id` PK, `partner_id` FK -> `res_partner.id`).
+   - `sale_order_line` (`id` PK, `order_id` FK -> `sale_order.id`, `product_id` FK -> `product_product.id`).
+4. **Modul Purchase (`purchase_order` & `purchase_order_line`)**
+   - `purchase_order` (`id` PK, `partner_id` FK -> `res_partner.id`).
+   - `purchase_order_line` (`id` PK, `order_id` FK -> `purchase_order.id`, `product_id` FK -> `product_product.id`).
+5. **Modul Inventory (`stock_picking` & `stock_move`)**
+   - `stock_picking` (`id` PK) & `stock_move` (`id` PK, `picking_id` FK -> `stock_picking.id`, `product_id` FK -> `product_product.id`).
+   - Otomatis menambah stok saat Purchase dikonfirmasi, mengurangi stok saat Sales dikonfirmasi, serta menerapkan validasi **anti-stok minus**.
+6. **Modul Akuntansi (`account_move`)**
+   - `account_move` (`id` PK, `partner_id` FK -> `res_partner.id`): Otomatis menerbitkan `out_invoice` (Customer Invoice) dan `in_bill` (Vendor Bill) dengan alur status `Draft` -> `Posted` -> `Paid`.
