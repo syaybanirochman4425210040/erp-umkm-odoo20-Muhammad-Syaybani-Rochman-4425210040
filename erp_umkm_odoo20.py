@@ -249,3 +249,33 @@ class Odoo20UMKMDatabase:
         print(f"Total Pendapatan (Customer Invoices) : Rp{pendapatan:,.0f}")
         print(f"Total Pengeluaran (Vendor Bills)     : Rp{pengeluaran:,.0f}")
         print(f"Arus Kas / Laba Rugi Bersih          : Rp{laba_rugi:,.0f}\n")
+
+if __name__ == "__main__":
+    import os
+    if os.path.exists("erp_umkm_odoo20.db"):
+        os.remove("erp_umkm_odoo20.db")
+
+    erp = Odoo20UMKMDatabase()
+
+    v1 = erp.add_partner("PT Sumber Bahan Baku", "vendor", "sales@sumberbahan.co.id", "081211112222")
+    c1 = erp.add_partner("Budi Santoso (Pelanggan Web)", "customer", "budi@gmail.com", "081399998888")
+
+    p1 = erp.add_product("Kopi Arabika Gayo 250gr", cost_price=45000, sales_price=75000, qty_available=5, website_published=True)
+    p2 = erp.add_product("Drip Bag Coffee Box", cost_price=30000, sales_price=55000, qty_available=0, website_published=True)
+
+    print("=== ETALASE WEBSITE UMKM (PUBLISHED) ===")
+    for item in erp.get_website_catalog():
+        print(f"- {item[1]} | Rp{item[2]:,.0f} (Tersedia: {item[3]} unit)")
+    print()
+
+    erp.create_and_confirm_purchase("PO0001", vendor_id=v1, product_id=p2, qty=20, cost_unit=30000)
+    erp.create_and_confirm_sale("SO0001", customer_id=c1, product_id=p1, qty=3, source="Website")
+    erp.create_and_confirm_sale("SO0002", customer_id=c1, product_id=p2, qty=10, source="Website")
+    erp.create_and_confirm_sale("SO0003", customer_id=c1, product_id=p1, qty=10, source="Sales")
+
+    erp.pay_account_move("INV/SO0001")
+    erp.pay_account_move("BILL/PO0001")
+    erp.print_financial_and_stock_summary()
+
+
+        
