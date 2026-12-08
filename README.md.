@@ -1,3 +1,4 @@
+https://nusa-flow-erp.base44.app
 # Sistem ERP UMKM Terintegrasi (Arsitektur Odoo 20 EE)
 
 Repositori ini berisi implementasi pemodelan basis data relasional dan logika transaksi ERP UMKM end-to-end berbasis arsitektur **Odoo 20 Enterprise Edition** (5 Modul Terintegrasi: Website, Sales, Purchase, Inventory, dan Accounting).
